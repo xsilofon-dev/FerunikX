@@ -1,0 +1,94 @@
+# Web 3.0 Enhanced Phoenix Container
+# Підтримка blockchain, IPFS, криптовалют, NFT, смарт-контрактів
+
+FROM python:3.10-slim
+
+# Встановлення системних залежностей
+RUN apt-get update && apt-get install -y \
+    git \
+    wget \
+    curl \
+    vim \
+    tree \
+    htop \
+    build-essential \
+    libssl-dev \
+    libffi-dev \
+    nodejs \
+    npm \
+    default-mysql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Встановлення IPFS
+RUN wget https://dist.ipfs.tech/kubo/v0.24.0/kubo_v0.24.0_linux-amd64.tar.gz && \
+    tar -xvzf kubo_v0.24.0_linux-amd64.tar.gz && \
+    cd kubo && \
+    bash install.sh && \
+    cd .. && \
+    rm -rf kubo kubo_v0.24.0_linux-amd64.tar.gz
+
+# Встановлення Go (для blockchain tools)
+RUN wget https://go.dev/dl/go1.21.5.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.21.5.linux-amd64.tar.gz && \
+    rm go1.21.5.linux-amd64.tar.gz
+
+ENV PATH=$PATH:/usr/local/go/bin
+ENV GOPATH=/root/go
+ENV PATH=$PATH:$GOPATH/bin
+
+# Створення робочої директорії
+WORKDIR /workspace
+
+# Копіювання requirements
+COPY requirements-web3.txt /workspace/
+COPY requirements.txt /workspace/
+
+# Встановлення Python пакетів
+RUN pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir -r requirements-web3.txt
+
+# Встановлення Web3 tools через npm
+RUN npm install -g \
+    truffle \
+    ganache \
+    hardhat \
+    @openzeppelin/contracts \
+    openclaw
+
+# Створення структури директорій
+RUN mkdir -p /workspace/data \
+    /workspace/models \
+    /workspace/backups \
+    /workspace/config \
+    /workspace/logs \
+    /workspace/blockchain \
+    /workspace/ipfs-storage \
+    /workspace/smart-contracts \
+    /workspace/nft-assets
+
+# Ініціалізація IPFS
+RUN ipfs init
+
+# Копіювання всіх Python скриптів
+COPY *.py /workspace/
+COPY *.md /workspace/
+
+# Налаштування Git
+RUN git config --global user.name "Web3 Phoenix" && \
+    git config --global user.email "phoenix@web3.local"
+
+# Змінні середовища
+ENV PYTHONUNBUFFERED=1
+ENV WORKSPACE_DIR=/workspace
+ENV IPFS_PATH=/root/.ipfs
+ENV WEB3_ENABLED=true
+
+# Відкриття портів
+EXPOSE 8888 6006 5001 8080 8545
+
+# Точка входу
+COPY docker-entrypoint-web3.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint-web3.sh
+
+ENTRYPOINT ["docker-entrypoint-web3.sh"]
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root"]

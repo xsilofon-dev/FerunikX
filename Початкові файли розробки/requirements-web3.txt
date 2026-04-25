@@ -1,0 +1,57 @@
+# Web 3.0 Dependencies
+
+# Blockchain & Ethereum
+web3==6.11.3
+eth-account==0.10.0
+eth-utils==2.3.1
+eth-typing==3.5.2
+hexbytes==0.3.1
+
+# Smart Contracts
+py-solc-x==2.0.2
+eth-brownie==1.19.3
+
+# IPFS
+ipfshttpclient==0.8.0a2
+
+# Cryptocurrency
+ccxt==4.1.65
+python-binance==1.0.19
+cryptocompare==0.7.6
+
+# NFT & Metadata
+Pillow==10.1.0
+python-magic==0.4.27
+metadata-parser==0.10.5
+
+# Decentralized Storage
+storj==2.1.0
+arweave-python-client==1.0.15
+
+# Wallet & Keys
+mnemonic==0.20
+bip32utils==0.3.post4
+hdwallet==2.2.1
+
+# DeFi
+uniswap-python==0.7.1
+aave-python==0.1.0
+
+# Graph & Analytics
+thegraph==0.3.0
+dune-client==0.2.0
+
+# ENS (Ethereum Name Service)
+ens==0.9.0
+
+# Oracles
+chainlink==0.1.0
+
+# Layer 2
+optimism-python==0.1.0
+arbitrum-python==0.1.0
+
+# Utilities
+python-dotenv==1.0.0
+pycryptodome==3.19.0
+base58==2.1.1

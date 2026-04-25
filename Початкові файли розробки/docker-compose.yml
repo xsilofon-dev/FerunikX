@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  persistent-env:
+    build: .
+    container_name: persistent-workspace
+    ports:
+      - "8888:8888"  # Jupyter Lab
+      - "6006:6006"  # TensorBoard
+    volumes:
+      # Persistent volumes для збереження даних між запусками
+      - ./data:/data
+      - ./models:/models
+      - ./backups:/backups
+      - ./config:/workspace/config
+      - ./notebooks:/workspace/notebooks
+    environment:
+      # Git налаштування
+      - GIT_REPO=${GIT_REPO:-}
+      - GIT_TOKEN=${GIT_TOKEN:-}
+      # Jupyter налаштування
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN:-docker}
+    restart: unless-stopped
+    # Обмеження ресурсів (опціонально)
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '2'
+          memory: 4G
+
+  # Опціонально: TensorBoard для моніторингу
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    container_name: tensorboard
+    ports:
+      - "6007:6006"
+    volumes:
+      - ./logs:/logs
+    command: tensorboard --logdir=/logs --host=0.0.0.0
+    restart: unless-stopped
+
+# Made with Bob
