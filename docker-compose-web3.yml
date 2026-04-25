@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  phoenix-web3:
+    build:
+      context: .
+      dockerfile: Dockerfile.web3
+    container_name: phoenix-web3-workspace
+    ports:
+      - "8888:8888"  # Jupyter Lab
+      - "6006:6006"  # TensorBoard
+      - "5001:5001"  # IPFS API
+      - "8080:8080"  # IPFS Gateway
+      - "8545:8545"  # Ganache (local blockchain)
+    volumes:
+      # Persistent volumes
+      - ./data:/data
+      - ./models:/models
+      - ./backups:/backups
+      - ./config:/workspace/config
+      - ./notebooks:/workspace/notebooks
+      - ./blockchain:/workspace/blockchain
+      - ./ipfs-storage:/workspace/ipfs-storage
+      - ./smart-contracts:/workspace/smart-contracts
+      - ./nft-assets:/workspace/nft-assets
+      # Python Managers & Scripts
+      - ./web3_manager.py:/workspace/web3_manager.py
+      - ./system_installer.py:/workspace/system_installer.py
+      - ./openclaw_assistant.py:/workspace/openclaw_assistant.py
+      - ./model_manager.py:/workspace/model_manager.py
+      - ./data_manager.py:/workspace/data_manager.py
+      - ./sync_manager.py:/workspace/sync_manager.py
+      # Web3 Hosting Scripts
+      - ./deploy-website-web3.py:/workspace/deploy-website-web3.py
+      - ./QUICK-GUIDE-WEB3-HOSTING.md:/workspace/QUICK-GUIDE-WEB3-HOSTING.md
+      - ./README-WEB3-VIZYTKY.md:/workspace/README-WEB3-VIZYTKY.md
+      # IPFS data
+      - ipfs-data:/root/.ipfs
+    shm_size: '4gb'
+    environment:
+      # Git налаштування
+      - GIT_REPO=${GIT_REPO:-}
+      - GIT_TOKEN=${GIT_TOKEN:-}
+      
+      # Jupyter налаштування
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN:-phoenix}
+      
+      # Ethereum налаштування
+      - ETHEREUM_RPC_URL=${ETHEREUM_RPC_URL:-https://mainnet.infura.io/v3/YOUR_KEY}
+      - ETHEREUM_TESTNET_RPC_URL=${ETHEREUM_TESTNET_RPC_URL:-https://sepolia.infura.io/v3/YOUR_KEY}
+      - PRIVATE_KEY=${PRIVATE_KEY:-}
+      
+      # IPFS налаштування
+      - IPFS_PATH=/root/.ipfs
+      
+      # Web3 features
+      - WEB3_ENABLED=true
+      - USE_IPFS=true
+      - USE_BLOCKCHAIN=true
+      
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '2'
+          memory: 4G
+
+  # Локальний Ethereum node (Ganache)
+  ganache:
+    image: trufflesuite/ganache:latest
+    container_name: ganache-local
+    ports:
+      - "8545:8545"
+    command: >
+      --wallet.accounts="0xYOUR_PRIVATE_KEY,100000000000000000000"
+      --chain.chainId=1337
+      --server.host=0.0.0.0
+    restart: unless-stopped
+
+  # IPFS node (опціонально, якщо не використовуєте вбудований)
+  ipfs:
+    image: ipfs/kubo:latest
+    container_name: ipfs-node
+    ports:
+      - "4001:4001"  # P2P
+      - "5001:5001"  # API
+      - "8080:8080"  # Gateway
+    volumes:
+      - ipfs-data:/data/ipfs
+    restart: unless-stopped
+
+  # TensorBoard для моніторингу ML
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    container_name: tensorboard
+    ports:
+      - "6007:6006"
+    volumes:
+      - ./logs:/logs
+    command: tensorboard --logdir=/logs --host=0.0.0.0
+    restart: unless-stopped
+
+volumes:
+  ipfs-data:
+    driver: local
+
+# Made with Bob

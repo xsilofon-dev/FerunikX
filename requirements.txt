@@ -1,0 +1,33 @@
+# Core packages
+jupyter
+jupyterlab
+ipython
+ipywidgets
+
+# Data Science
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+
+# Deep Learning
+torch
+torchvision
+torchaudio
+tensorflow
+transformers
+datasets
+accelerate
+
+# Utilities
+tqdm
+requests
+pillow
+opencv-python
+pyyaml
+
+# Development
+black
+flake8
+pytest
